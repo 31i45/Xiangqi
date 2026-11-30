@@ -1,0 +1,16 @@
+/target
+**/*.rs.bk
+*.log
+.idea/
+.vscode/
+
+# 本地发布包、临时产物、截图与规格文档（不入库）
+/dist
+/artifacts
+/.screenshots
+/.trae
+*.zip
+
+# 随应用分发的引擎二进制与权重（体积大，不入库；保留许可文件）
+/engine/pikafish/pikafish.exe
+/engine/pikafish/*.nnue

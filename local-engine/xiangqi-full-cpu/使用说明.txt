@@ -1,0 +1,54 @@
+中国象棋 0.3.0（Windows 10/11 x64）
+
+一、启动
+  双击「中国象棋.exe」。首次启动为本地对弈，之后恢复上次的本地/人机设置。
+  也可带参数启动：
+    中国象棋.exe --mode ai          直接进入人机
+    中国象棋.exe --mode puzzle      残局挑战
+    中国象棋.exe --mode local       本地双人
+    中国象棋.exe --theme ink        以水墨主题启动（wood/ink/contrast）
+    中国象棋.exe --fen "<完整FEN>"  以指定局面开始
+    中国象棋.exe --version          查看版本
+
+二、开始人机
+  在右侧「新对局」选择「人机」与棋力（L1 随手 … L8 自定义），点「开始」。
+  L1–L8 均由随包 Pikafish 按搜索预算控制强弱；L8 可在面板中调整深度、时间与线程上限。
+  「时间制」可选不限时、超快棋 3+2、快棋 10+5、慢棋 30+10，或自定义 1–180 分钟与 0–60 秒加秒。
+  引擎已放在 engine\pikafish\，无需安装或配置路径。
+  若引擎异常退出，对局会暂停并冻结计时，可按提示重连、更换引擎或认输。
+
+三、对局与局面
+  鼠标：点己方棋子选中，再点合法落点落子；也支持拖拽落子，右键取消选择。
+  键盘：方向键移动光标，Enter 或空格选子/落子，Esc 取消选择（再按退出），U 悔棋，R 重开，T 切换主题。
+  常用操作：悔棋、认输、提和、翻转棋盘、显示评估条与最佳着提示。
+  局面工具：新对局可粘贴 FEN、选择让子预设（黑方少双马/少双车/少车马炮）或打开可视化摆棋。
+  棋谱：棋谱窗口支持复盘、导入文本、导出类 PGN 文本与复制中文记谱。
+
+四、数据
+  偏好、上次对局设置、窗口状态、残局进度、恢复点与棋谱保存在系统用户配置目录：
+    %APPDATA%\xq-gui
+  可用环境变量 XQ_GUI_CONFIG_DIR 指定其他目录。程序不会向本文件夹写入用户数据。
+
+五、引擎与许可
+  engine\pikafish\ 内含 Pikafish 2026-09-06（GPLv3）与 NNUE 权重。
+  许可文本见同目录 Copying.txt、AUTHORS、NNUE-License.md。
+  应用本身仅通过 UCI 协议以子进程调用该引擎，不链接其代码。
+  引擎源码可从 https://github.com/official-pikafish/Pikafish 的 Pikafish-2026-09-06 标签获取。
+
+六、校验与未签名提示
+  Release 提供 SHA256SUMS.txt，至少包含 zip、中国象棋.exe 与 pikafish.exe 的 SHA256。
+  PowerShell 计算：
+    Get-FileHash .\xiangqi-full-cpu-win64-v0.3.0.zip -Algorithm SHA256
+  或使用 cmd：
+    certutil -hashfile xiangqi-full-cpu-win64-v0.3.0.zip SHA256
+  校验 exe 时把文件名换成「中国象棋.exe」。哈希不区分大小写。
+  本版本 exe 未做代码签名，SmartScreen 可能提示「Windows 已保护你的电脑」。
+  确认文件来自本项目 Release 且 SHA256 一致后，可点「更多信息」→「仍要运行」。
+  请以 SHA256 校验与公开源码为准，不要运行来源不明的副本。
+
+七、已知限制
+  - 极少数复杂长将/长捉的裁判边界尚未建模。
+  - 无安装器与自动更新，升级请下载新的完整包。
+  - 仅支持 Windows。
+  - exe 未签名，可能触发 SmartScreen。
+  - LAN/联机入口依赖网络与服务端，未纳入本版本支持承诺。

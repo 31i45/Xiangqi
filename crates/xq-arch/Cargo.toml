@@ -1,0 +1,17 @@
+[package]
+name = "xq-arch"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+cargo_metadata = "0.20"
+xq-ai = { path = "../xq-ai", features = ["pikafish"] }
+xq-core = { path = "../xq-core" }
+xq-net = { path = "../xq-net" }
+xq-session = { path = "../xq-session" }
+
+[lints]
+workspace = true

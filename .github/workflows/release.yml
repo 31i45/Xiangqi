@@ -1,0 +1,398 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-and-release:
+    name: Windows 完整包构建与发布
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+
+      - name: 准备 Rust 工具链
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustup default stable
+          rustup component add rustfmt clippy
+          rustup show
+          rustc --version
+          cargo --version
+
+      - name: 缓存 Cargo 与 target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: "${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}"
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: 读取包版本
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $metadata = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
+          $pkg = $metadata.packages | Where-Object { $_.name -eq 'xq-gui' } | Select-Object -First 1
+          if (-not $pkg) {
+            Write-Error 'cargo metadata 中未找到 xq-gui 包'
+            exit 1
+          }
+          "VERSION=$($pkg.version)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "xq-gui 版本：$($pkg.version)"
+
+      - name: 格式检查（cargo fmt）
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo fmt --all -- --check
+
+      - name: 静态检查（cargo clippy）
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+
+      - name: 运行测试（cargo test）
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo test --workspace --all-features --locked
+
+      - name: Release 构建（xq-gui）
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo build --release --locked -p xq-gui
+
+      - name: 下载并校验 Pikafish
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          $lockPath = Join-Path $PWD 'engine/pikafish/engine.lock'
+          if (-not (Test-Path -LiteralPath $lockPath)) {
+            Write-Error '缺少引擎锁文件：engine/pikafish/engine.lock'
+            exit 1
+          }
+          $lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-StringData
+          foreach ($key in @('version', 'archive_url', 'archive_sha256', 'archive_size', 'exe_name', 'exe_sha256', 'nnue_name', 'nnue_sha256')) {
+            if (-not $lock.ContainsKey($key) -or [string]::IsNullOrWhiteSpace([string]$lock[$key])) {
+              Write-Error "engine.lock 缺少字段：$key"
+              exit 1
+            }
+          }
+          Write-Host "Pikafish 版本：$($lock['version'])"
+
+          $archivePath = Join-Path $env:RUNNER_TEMP 'pikafish.7z'
+          if (Test-Path -LiteralPath $archivePath) {
+            Remove-Item -LiteralPath $archivePath -Force
+          }
+          curl.exe -L --retry 5 --retry-delay 2 --fail --output $archivePath "$($lock['archive_url'])"
+          if (-not (Test-Path -LiteralPath $archivePath)) {
+            Write-Error 'Pikafish 归档下载失败'
+            exit 1
+          }
+
+          $actualSize = (Get-Item -LiteralPath $archivePath).Length
+          if ($actualSize -ne [long]$lock['archive_size']) {
+            Write-Error "Pikafish 归档大小不匹配：期望 $($lock['archive_size'])，实际 $actualSize"
+            exit 1
+          }
+          $archiveHash = (Get-FileHash -Path $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($archiveHash -ne ([string]$lock['archive_sha256']).ToLowerInvariant()) {
+            Write-Error "Pikafish 归档 SHA256 不匹配：期望 $($lock['archive_sha256'])，实际 $archiveHash"
+            exit 1
+          }
+
+          $extractDir = Join-Path $env:RUNNER_TEMP 'pikafish-extract'
+          if (Test-Path -LiteralPath $extractDir) {
+            Remove-Item -LiteralPath $extractDir -Recurse -Force
+          }
+          New-Item -ItemType Directory -Path $extractDir -Force | Out-Null
+
+          $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
+          if (Test-Path -LiteralPath $sevenZip) {
+            Write-Host "使用 7z 解压：$sevenZip"
+            & $sevenZip x $archivePath "-o$extractDir" -y | Out-Null
+          } elseif (Get-Command 7z -ErrorAction SilentlyContinue) {
+            Write-Host '使用 PATH 中的 7z 解压'
+            7z x $archivePath "-o$extractDir" -y | Out-Null
+          } else {
+            Write-Host '回退使用 tar -xf 解压'
+            Push-Location $extractDir
+            try {
+              tar -xf $archivePath
+            } finally {
+              Pop-Location
+            }
+          }
+
+          $engineExe = Get-ChildItem -Path $extractDir -Recurse -File | Where-Object { $_.Name -eq $lock['exe_name'] } | Select-Object -First 1
+          $engineNnue = Get-ChildItem -Path $extractDir -Recurse -File | Where-Object { $_.Name -eq $lock['nnue_name'] } | Select-Object -First 1
+          if (-not $engineExe) {
+            Write-Error "解压后未找到引擎可执行文件：$($lock['exe_name'])"
+            exit 1
+          }
+          if (-not $engineNnue) {
+            Write-Error "解压后未找到权重文件：$($lock['nnue_name'])"
+            exit 1
+          }
+
+          $exeHash = (Get-FileHash -Path $engineExe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($exeHash -ne ([string]$lock['exe_sha256']).ToLowerInvariant()) {
+            Write-Error "pikafish.exe SHA256 不匹配：期望 $($lock['exe_sha256'])，实际 $exeHash"
+            exit 1
+          }
+          $nnueHash = (Get-FileHash -Path $engineNnue.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($nnueHash -ne ([string]$lock['nnue_sha256']).ToLowerInvariant()) {
+            Write-Error "pikafish.nnue SHA256 不匹配：期望 $($lock['nnue_sha256'])，实际 $nnueHash"
+            exit 1
+          }
+
+          "PIKAFISH_EXE=$($engineExe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PIKAFISH_NNUE=$($engineNnue.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "引擎校验通过：$($engineExe.FullName)"
+          Write-Host "权重校验通过：$($engineNnue.FullName)"
+
+      - name: 组装完整包
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          $pkgRoot = Join-Path $PWD 'dist/local-engine/xiangqi-full-cpu'
+          if (Test-Path -LiteralPath $pkgRoot) {
+            Remove-Item -LiteralPath $pkgRoot -Recurse -Force
+          }
+          $engineDir = Join-Path $pkgRoot 'engine/pikafish'
+          New-Item -ItemType Directory -Path $engineDir -Force | Out-Null
+
+          $appExe = Join-Path $PWD 'target/release/xq-gui.exe'
+          if (-not (Test-Path -LiteralPath $appExe)) {
+            Write-Error "找不到 release 构建产物：target/release/xq-gui.exe"
+            exit 1
+          }
+          Copy-Item -LiteralPath $appExe -Destination (Join-Path $pkgRoot '中国象棋.exe') -Force
+
+          if (-not $env:PIKAFISH_EXE -or -not $env:PIKAFISH_NNUE) {
+            Write-Error '缺少已校验的 Pikafish 路径（PIKAFISH_EXE / PIKAFISH_NNUE）'
+            exit 1
+          }
+          Copy-Item -LiteralPath $env:PIKAFISH_EXE -Destination (Join-Path $engineDir 'pikafish.exe') -Force
+          Copy-Item -LiteralPath $env:PIKAFISH_NNUE -Destination (Join-Path $engineDir 'pikafish.nnue') -Force
+
+          foreach ($name in @('AUTHORS', 'Copying.txt', 'NNUE-License.md')) {
+            $src = Join-Path $PWD "engine/pikafish/$name"
+            if (-not (Test-Path -LiteralPath $src)) {
+              Write-Error "缺少引擎许可文件：engine/pikafish/$name"
+              exit 1
+            }
+            Copy-Item -LiteralPath $src -Destination (Join-Path $engineDir $name) -Force
+          }
+
+          $guide = Join-Path $PWD 'local-engine/xiangqi-full-cpu/使用说明.txt'
+          if (-not (Test-Path -LiteralPath $guide)) {
+            Write-Error '缺少完整包使用说明：local-engine/xiangqi-full-cpu/使用说明.txt（该文件由发布母版提供，缺失时不能生成完整包）'
+            exit 1
+          }
+          Copy-Item -LiteralPath $guide -Destination (Join-Path $pkgRoot '使用说明.txt') -Force
+
+          foreach ($notice in @('LICENSE', 'THIRD_PARTY_NOTICES.md')) {
+            $src = Join-Path $PWD $notice
+            if (-not (Test-Path -LiteralPath $src)) {
+              Write-Error "缺少许可文件：$notice"
+              exit 1
+            }
+            Copy-Item -LiteralPath $src -Destination (Join-Path $pkgRoot $notice) -Force
+          }
+
+          Get-ChildItem -LiteralPath $pkgRoot -Recurse -File | ForEach-Object {
+            Write-Host "  $($_.FullName.Substring($PWD.Path.Length + 1))"
+          }
+
+      - name: 生成 zip 并校验顶层目录
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          $distDir = Join-Path $PWD 'dist'
+          $pkgRoot = Join-Path $distDir 'local-engine/xiangqi-full-cpu'
+          if (-not (Test-Path -LiteralPath $pkgRoot)) {
+            Write-Error "完整包目录不存在：$pkgRoot"
+            exit 1
+          }
+          $zipPath = Join-Path $distDir "xiangqi-full-cpu-win64-v$env:VERSION.zip"
+          if (Test-Path -LiteralPath $zipPath) {
+            Remove-Item -LiteralPath $zipPath -Force
+          }
+          Compress-Archive -LiteralPath $pkgRoot -DestinationPath $zipPath -CompressionLevel Optimal
+          if (-not (Test-Path -LiteralPath $zipPath)) {
+            Write-Error "zip 生成失败：$zipPath"
+            exit 1
+          }
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          try {
+            $entries = @($zip.Entries | ForEach-Object { $_.FullName })
+            $outside = @($entries | Where-Object { -not $_.StartsWith('xiangqi-full-cpu/') })
+            if ($outside.Count -gt 0) {
+              Write-Error "zip 内存在不在 xiangqi-full-cpu/ 顶层的条目：$($outside -join ', ')"
+              exit 1
+            }
+            foreach ($required in @(
+              'xiangqi-full-cpu/中国象棋.exe',
+              'xiangqi-full-cpu/使用说明.txt',
+              'xiangqi-full-cpu/LICENSE',
+              'xiangqi-full-cpu/THIRD_PARTY_NOTICES.md',
+              'xiangqi-full-cpu/engine/pikafish/pikafish.exe',
+              'xiangqi-full-cpu/engine/pikafish/pikafish.nnue',
+              'xiangqi-full-cpu/engine/pikafish/AUTHORS',
+              'xiangqi-full-cpu/engine/pikafish/Copying.txt',
+              'xiangqi-full-cpu/engine/pikafish/NNUE-License.md'
+            )) {
+              if ($entries -notcontains $required) {
+                Write-Error "zip 缺少条目：$required"
+                exit 1
+              }
+            }
+          } finally {
+            $zip.Dispose()
+          }
+          Write-Host "zip 已生成并校验顶层目录：$zipPath"
+
+      - name: 生成 SHA256SUMS.txt
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          $distDir = Join-Path $PWD 'dist'
+          $pkgRoot = Join-Path $distDir 'local-engine/xiangqi-full-cpu'
+          $zipName = "xiangqi-full-cpu-win64-v$env:VERSION.zip"
+          $targets = @(
+            @{ Path = (Join-Path $distDir $zipName); Rel = $zipName },
+            @{ Path = (Join-Path $pkgRoot '中国象棋.exe'); Rel = '中国象棋.exe' },
+            @{ Path = (Join-Path $pkgRoot 'engine/pikafish/pikafish.exe'); Rel = 'engine/pikafish/pikafish.exe' },
+            @{ Path = (Join-Path $pkgRoot 'engine/pikafish/pikafish.nnue'); Rel = 'engine/pikafish/pikafish.nnue' },
+            @{ Path = (Join-Path $pkgRoot '使用说明.txt'); Rel = '使用说明.txt' },
+            @{ Path = (Join-Path $pkgRoot 'LICENSE'); Rel = 'LICENSE' },
+            @{ Path = (Join-Path $pkgRoot 'THIRD_PARTY_NOTICES.md'); Rel = 'THIRD_PARTY_NOTICES.md' }
+          )
+          $lines = foreach ($target in $targets) {
+            if (-not (Test-Path -LiteralPath $target.Path)) {
+              Write-Error "校验和输入文件不存在：$($target.Path)"
+              exit 1
+            }
+            $hash = (Get-FileHash -Path $target.Path -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($target.Rel)"
+          }
+
+          $sumsPath = Join-Path $distDir 'SHA256SUMS.txt'
+          $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+          [System.IO.File]::WriteAllText($sumsPath, (($lines -join "`n") + "`n"), $utf8NoBom)
+          Write-Host 'SHA256SUMS.txt 已生成：'
+          Get-Content -LiteralPath $sumsPath
+
+      - name: 上传构建产物（zip 与 SHA256SUMS）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xiangqi-full-cpu-win64
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: warn
+
+      - name: 创建 GitHub Release（仅 tag）
+        if: ${{ github.ref_type == 'tag' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+
+          $expectedTag = "v$env:VERSION"
+          if ($env:GITHUB_REF_NAME -ne $expectedTag) {
+            Write-Error "tag '$env:GITHUB_REF_NAME' 与包版本对应的 '$expectedTag' 不一致，拒绝发布。"
+            exit 1
+          }
+
+          $distDir = Join-Path $PWD 'dist'
+          $zipPath = Join-Path $distDir "xiangqi-full-cpu-win64-v$env:VERSION.zip"
+          $sumsPath = Join-Path $distDir 'SHA256SUMS.txt'
+          if (-not (Test-Path -LiteralPath $zipPath)) {
+            Write-Error "Release 资产缺失：$zipPath"
+            exit 1
+          }
+          if (-not (Test-Path -LiteralPath $sumsPath)) {
+            Write-Error "Release 资产缺失：$sumsPath"
+            exit 1
+          }
+
+          $notes = @"
+          ## 中国象棋 $env:GITHUB_REF_NAME
+
+          本地人机中国象棋完整包（Windows x64，CPU 版），内置 Pikafish 引擎与 NNUE 权重，解压即用，无需安装或管理员权限。
+
+          版本：$env:GITHUB_REF_NAME（xq-gui $env:VERSION）
+
+          ### 资产
+          - xiangqi-full-cpu-win64-v$env:VERSION.zip：完整包，内含 中国象棋.exe 与 engine/pikafish/（引擎、权重、许可）
+          - SHA256SUMS.txt：zip、中国象棋.exe、pikafish.exe 与 pikafish.nnue 的 SHA256
+
+          ### 未签名与 SmartScreen
+          本程序未做代码签名。首次运行时 Windows SmartScreen 可能提示“Windows 已保护你的电脑”，请点击“更多信息”→“仍要运行”；请先核对下方 SHA256 再运行。
+
+          ### 校验下载（PowerShell）
+          Get-FileHash .\xiangqi-full-cpu-win64-v$env:VERSION.zip -Algorithm SHA256
+
+          将输出与 SHA256SUMS.txt 中同名文件的哈希（小写十六进制）比对。
+
+          ### 已知限制
+          - 极少数复杂长将/长捉裁判边界未完全建模，极端局面的裁决可能与正式规则存在差异。
+          - 联机功能为实验性，断线重连尚未加固。
+          - 仅支持 Windows（x64）。
+          "@
+          $title = "中国象棋 $env:GITHUB_REF_NAME"
+
+          gh release view "$env:GITHUB_REF_NAME" --json tagName *> $null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Warning "Release '$env:GITHUB_REF_NAME' 已存在，使用 --clobber 覆盖同名资产并更新说明。"
+            gh release upload "$env:GITHUB_REF_NAME" $zipPath $sumsPath --clobber
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "覆盖上传 Release 资产失败；请手动检查 Release '$env:GITHUB_REF_NAME'。"
+              exit 1
+            }
+            gh release edit "$env:GITHUB_REF_NAME" --title $title --notes $notes
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "更新 Release 说明失败；请手动检查 Release '$env:GITHUB_REF_NAME'。"
+              exit 1
+            }
+          } else {
+            gh release create "$env:GITHUB_REF_NAME" $zipPath $sumsPath --title $title --notes $notes
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "创建 Release 失败；若同名 Release 已存在，请重跑工作流或手动执行 gh release upload --clobber。"
+              exit 1
+            }
+          }
+          Write-Host "Release 已发布：$env:GITHUB_REF_NAME"

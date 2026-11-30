@@ -1,0 +1,58 @@
+中国象棋完整包清单
+版本：0.3.0
+包名：xiangqi-full-cpu-win64-v0.3.0.zip
+包内根目录：xiangqi-full-cpu/
+
+应包含文件与来源
+------------------------------------------------------------------
+中国象棋.exe
+  来源：CI 构建（cargo build --release --locked -p xq-gui 后重命名）
+  版本：0.3.0（产品版本与文件版本）
+  说明：不提交仓库
+
+engine/pikafish/pikafish.exe
+  来源：Pikafish 官方 Release，版本 Pikafish-2026-09-06
+  说明：不经修改；不提交仓库
+
+engine/pikafish/pikafish.nnue
+  来源：Pikafish 官方 Release，版本 Pikafish-2026-09-06
+  说明：NNUE 权重；不提交仓库
+
+engine/pikafish/AUTHORS
+  来源：Pikafish 官方 Release（许可文件）
+
+engine/pikafish/Copying.txt
+  来源：Pikafish 官方 Release（GPLv3 许可文本）
+
+engine/pikafish/NNUE-License.md
+  来源：Pikafish 官方 Release（NNUE 权重许可）
+
+使用说明.txt
+  来源：本目录 local-engine/xiangqi-full-cpu/使用说明.txt
+  版本：0.3.0
+
+LICENSE
+  来源：仓库根目录 LICENSE（MIT）
+
+THIRD_PARTY_NOTICES.md
+  来源：仓库根目录 THIRD_PARTY_NOTICES.md
+
+校验与发布资产
+------------------------------------------------------------------
+SHA256SUMS.txt
+  来源：CI 生成，作为 Release 附件
+  覆盖：zip、中国象棋.exe、pikafish.exe、pikafish.nnue、使用说明.txt、LICENSE、THIRD_PARTY_NOTICES.md
+
+engine/pikafish/engine.lock
+  来源：本仓库
+  说明：固定 Pikafish 版本、下载地址、归档 SHA256 与解压文件 SHA256；
+        用于 CI 下载校验，不作为完整包内容分发。
+
+不入库声明
+------------------------------------------------------------------
+以下内容不得提交到源码仓库：
+  - 中国象棋.exe（CI 构建产物）
+  - engine/pikafish/pikafish.exe 与 pikafish.nnue（引擎二进制/权重）
+  - 生成的 zip、SHA256SUMS.txt、dist/、target/
+  仓库仅保留 engine/pikafish/ 下的 AUTHORS、Copying.txt、NNUE-License.md
+  与 engine.lock，以及本目录的说明文档。

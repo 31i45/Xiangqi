@@ -1,0 +1,17 @@
+[package]
+name = "xq-ai"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = []
+pikafish = []
+
+[dependencies]
+# chessai 1.0.1：MIT 许可，上游 https://github.com/atopx/chessai.git；
+# 个人维护、更新较慢，仅作为 L5/L6 的本地后端；L7/L8 使用外部 Pikafish。
+chessai = "1.0.1"
+xq-core = { path = "../xq-core" }
+
+[lints]
+workspace = true

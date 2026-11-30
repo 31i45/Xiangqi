@@ -1,0 +1,290 @@
+[
+  {
+    "id": "rook-file-a1",
+    "name": "单车入宫（底横线）",
+    "fen": "3ckc3/9/9/9/9/9/9/9/R8/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a1e1"],
+    "hint": "红车沿底线平到中路，借将门封住黑将。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "rook-file-a4",
+    "name": "单车入宫（骑河线）",
+    "fen": "3ckc3/9/9/9/9/R8/9/9/9/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a4e4"],
+    "hint": "红车沿中路直上，黑将无路可退。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "rook-capture-e8",
+    "name": "车吃中卒成杀",
+    "fen": "3ckc3/R3p4/9/9/9/9/9/9/4R4/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a8e8"],
+    "hint": "先用底车保护中路，再吃掉挡路的卒。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "cannon-pawn-screen",
+    "name": "炮借兵架",
+    "fen": "3ckc3/9/9/9/4P4/9/9/9/C8/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a1e1"],
+    "hint": "红炮平到中路，以过河兵为炮架。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "pawn-mate",
+    "name": "小兵直进",
+    "fen": "3ckc3/9/4P4/9/9/9/9/9/4R4/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["e7e8"],
+    "hint": "小兵向前一步，底车守住兵的落点。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "rook-rank-d9",
+    "name": "车照横线（左翼）",
+    "fen": "3ka4/3c5/9/9/9/9/9/9/R8/4K4 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a1a9"],
+    "hint": "红车沉底横照，黑将左右均被自家棋子堵死。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "rook-rank-f9",
+    "name": "车照横线（右翼）",
+    "fen": "4ak3/5c3/9/9/9/9/9/9/8R/4K4 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["i1i9"],
+    "hint": "红车从右翼沉底横照，黑将无路可走。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "double-cannon",
+    "name": "重炮成杀",
+    "fen": "3ckc3/9/9/9/9/9/4C4/9/C8/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a1e1"],
+    "hint": "底炮平中，以中炮为架形成重炮。",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "cannon-pawn-screen-2",
+    "name": "炮借兵架（高位）",
+    "fen": "3ckc3/9/9/4P4/9/9/9/C8/9/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a2e2"],
+    "hint": "红炮平到二路，借高位兵作炮架。",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "cannon-rank-screen",
+    "name": "炮借兵横照",
+    "fen": "1P1ka4/3c5/9/9/9/9/9/9/C8/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a1a9"],
+    "hint": "红炮沉底，以边兵作炮架横向照将。",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "rook-file-a2",
+    "name": "单车入宫（二路）",
+    "fen": "3ckc3/9/9/9/9/9/9/R8/9/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a2e2"],
+    "hint": "红车沿二路平到中路，黑将无路可退。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "rook-file-a3",
+    "name": "单车入宫（三路）",
+    "fen": "3ckc3/9/9/9/9/9/R8/9/9/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a3e3"],
+    "hint": "红车平到中路，借将门封死黑将。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "rook-file-a5",
+    "name": "单车入宫（五路）",
+    "fen": "3ckc3/9/9/9/R8/9/9/9/9/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a5e5"],
+    "hint": "红车从中路平出，黑将退路已断。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "rook-file-a6",
+    "name": "单车入宫（六路）",
+    "fen": "3ckc3/9/9/R8/9/9/9/9/9/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a6e6"],
+    "hint": "红车高位平中，黑将无处可逃。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "rook-file-b1",
+    "name": "单车入宫（右移一格）",
+    "fen": "3ckc3/9/9/9/9/9/9/9/1R7/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["b1e1"],
+    "hint": "红车从二列平到中路照将。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "rook-file-h1",
+    "name": "单车入宫（左移一格）",
+    "fen": "3ckc3/9/9/9/9/9/9/9/7R1/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["h1e1"],
+    "hint": "红车从八列平到中路照将。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "rook-rank-a2",
+    "name": "车照横线（二路沉底）",
+    "fen": "3ka4/3c5/9/9/9/9/9/R8/9/4K4 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a2a9"],
+    "hint": "红车从二路沉底，横线照住黑将。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "rook-rank-a3",
+    "name": "车照横线（三路沉底）",
+    "fen": "3ka4/3c5/9/9/9/9/R8/9/9/4K4 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a3a9"],
+    "hint": "红车从三路沉底，黑将左右皆堵。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "rook-rank-a4",
+    "name": "车照横线（四路沉底）",
+    "fen": "3ka4/3c5/9/9/9/R8/9/9/9/4K4 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a4a9"],
+    "hint": "红车从中路沉底，横照成杀。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "rook-rank-i2",
+    "name": "车照横线（右翼二路）",
+    "fen": "4ak3/5c3/9/9/9/9/9/8R/9/4K4 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["i2i9"],
+    "hint": "红车从右翼沉底，黑将退路被自家棋子堵住。",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "rook-rank-i3",
+    "name": "车照横线（右翼三路）",
+    "fen": "4ak3/5c3/9/9/9/9/8R/9/9/4K4 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["i3i9"],
+    "hint": "红车高位沉底横照，黑将无路可走。",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "cannon-screen-e4",
+    "name": "炮借兵架（四路）",
+    "fen": "3ckc3/9/9/9/9/4P4/9/9/C8/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a1e1"],
+    "hint": "红炮平中，以四路兵为炮架。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "cannon-screen-e6",
+    "name": "炮借兵架（六路）",
+    "fen": "3ckc3/9/9/4P4/9/9/9/9/C8/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a1e1"],
+    "hint": "红炮平中，以高位兵为炮架。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "cannon-screen-b1",
+    "name": "炮借兵架（二列平中）",
+    "fen": "3ckc3/9/9/9/4P4/9/9/9/1C7/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["b1e1"],
+    "hint": "红炮从二列平中，借兵照将。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "cannon-screen-h1",
+    "name": "炮借兵架（八列平中）",
+    "fen": "3ckc3/9/9/9/4P4/9/9/9/7C1/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["h1e1"],
+    "hint": "红炮从八列平中，借兵照将。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "cannon-screen-a2",
+    "name": "炮借兵架（二路）",
+    "fen": "3ckc3/9/9/9/4P4/9/9/C8/9/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a2e2"],
+    "hint": "红炮平到二路中路，借兵成杀。",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "pawn-mate-e2",
+    "name": "小兵直进（二路车护）",
+    "fen": "3ckc3/9/4P4/9/9/9/9/4R4/9/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["e7e8"],
+    "hint": "兵进底线，二路车守住落点。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "pawn-mate-e3",
+    "name": "小兵直进（三路车护）",
+    "fen": "3ckc3/9/4P4/9/9/9/4R4/9/9/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["e7e8"],
+    "hint": "兵进底线，三路车守住落点。",
+    "difficulty": "入门"
+  },
+  {
+    "id": "pawn-mate-e4",
+    "name": "小兵直进（四路车护）",
+    "fen": "3ckc3/9/4P4/9/9/4R4/9/9/9/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["e7e8"],
+    "hint": "兵进底线，四路车守住落点。",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "horse-mate-b6",
+    "name": "卧槽马（左翼）",
+    "fen": "3aka3/4n4/9/1N7/9/9/9/9/9/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["b6d7"],
+    "hint": "马跳卧槽，黑将三面被自家棋子堵死。",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "horse-mate-h6",
+    "name": "卧槽马（右翼）",
+    "fen": "3aka3/4n4/9/7N1/9/9/9/9/9/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["h6f7"],
+    "hint": "马从右翼跳入卧槽，黑将无路可逃。",
+    "difficulty": "进阶"
+  },
+  {
+    "id": "horse-mate-a7",
+    "name": "挂角马",
+    "fen": "3aka3/4n4/N8/9/9/9/9/9/9/3K5 w - - 0 1",
+    "objective": "红先胜",
+    "solution": ["a7c8"],
+    "hint": "马跳挂角，黑将三面受困。",
+    "difficulty": "进阶"
+  }
+]

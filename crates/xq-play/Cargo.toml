@@ -1,0 +1,19 @@
+[package]
+name = "xq-play"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = ["pikafish"]
+pikafish = ["xq-ai/pikafish"]
+
+[dependencies]
+xq-ai = { path = "../xq-ai" }
+xq-core = { path = "../xq-core" }
+xq-hub = { path = "../xq-hub" }
+xq-identity = { path = "../xq-identity" }
+xq-net = { path = "../xq-net" }
+xq-session = { path = "../xq-session" }
+
+[lints]
+workspace = true
