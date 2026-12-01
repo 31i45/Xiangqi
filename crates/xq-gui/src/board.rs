@@ -64,10 +64,22 @@ impl BoardGeometry {
         )
     }
 
-    /// 屏幕坐标对应的最近交叉点；落在网格外时返回 `None`。
+    /// 屏幕坐标对应的最近交叉点。
+    ///
+    /// 命中区向网格四周各外扩半格：边线上的棋子外半侧、以及压在外框线上的
+    /// 点击都会吸附到最近的交叉点；超出半格（坐标标签区域）则返回 `None`。
     #[must_use]
     pub fn hit_test(&self, pos: Pos2) -> Option<Square> {
-        if self.cell_w <= 0.0 || self.cell_h <= 0.0 || !self.rect.contains(pos) {
+        if self.cell_w <= 0.0 || self.cell_h <= 0.0 {
+            return None;
+        }
+        let margin_x = self.cell_w / 2.0;
+        let margin_y = self.cell_h / 2.0;
+        if pos.x < self.rect.left() - margin_x
+            || pos.x > self.rect.right() + margin_x
+            || pos.y < self.rect.top() - margin_y
+            || pos.y > self.rect.bottom() + margin_y
+        {
             return None;
         }
         let file = ((pos.x - self.rect.left()) / self.cell_w).round() as i32;
@@ -122,17 +134,36 @@ mod tests {
     }
 
     #[test]
-    fn points_outside_grid_return_none() {
+    fn edge_band_outside_grid_clamps_to_nearest_intersection() {
+        let geometry = geometry();
+        for (pos, expected) in [
+            (pos2(9.0, 20.0), square(0, 9)),
+            (pos2(91.0, 20.0), square(8, 9)),
+            (pos2(10.0, 19.0), square(0, 9)),
+            (pos2(10.0, 111.0), square(0, 0)),
+            (pos2(9.0, 19.0), square(0, 9)),
+            (pos2(91.0, 111.0), square(8, 0)),
+        ] {
+            assert_eq!(
+                geometry.hit_test(pos),
+                Some(expected),
+                "{pos:?} 应落在边线交叉点"
+            );
+        }
+    }
+
+    #[test]
+    fn points_beyond_half_cell_return_none() {
         let geometry = geometry();
         for pos in [
-            pos2(9.9, 20.0),
-            pos2(90.1, 20.0),
-            pos2(10.0, 19.9),
-            pos2(10.0, 110.1),
+            pos2(4.9, 20.0),
+            pos2(95.1, 20.0),
+            pos2(10.0, 14.9),
+            pos2(10.0, 115.1),
             pos2(0.0, 0.0),
             pos2(100.0, 200.0),
         ] {
-            assert_eq!(geometry.hit_test(pos), None, "{pos:?} 在网格外");
+            assert_eq!(geometry.hit_test(pos), None, "{pos:?} 超出半格外");
         }
     }
 
@@ -168,6 +199,8 @@ mod tests {
         }
         assert_pos_close(geometry.square_center(square(0, 9)), pos2(90.0, 110.0));
         assert_pos_close(geometry.square_center(square(8, 0)), pos2(10.0, 20.0));
+        assert_eq!(geometry.hit_test(pos2(91.0, 111.0)), Some(square(0, 9)));
+        assert_eq!(geometry.hit_test(pos2(95.1, 20.0)), None);
     }
 
     #[test]

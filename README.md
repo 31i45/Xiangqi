@@ -20,7 +20,9 @@
 
 ## 下载即用
 
-1. 从 GitHub Releases 下载 `xiangqi-full-cpu-win64-v0.3.0.zip`。
+当前版本：**0.3.1**。
+
+1. 从 GitHub Releases 下载 `xiangqi-full-cpu-win64-v0.3.1.zip`。
 2. 解压到任意可写目录（例如 `D:\Xiangqi`）。
 3. 双击 `中国象棋.exe` 启动。首次启动为本地对弈，之后恢复上次的本地/人机设置。
 
@@ -33,13 +35,13 @@ Release 同时提供 `SHA256SUMS.txt`，其中至少包含 zip、`中国象棋.e
 PowerShell：
 
 ```powershell
-Get-FileHash .\xiangqi-full-cpu-win64-v0.3.0.zip -Algorithm SHA256
+Get-FileHash .\xiangqi-full-cpu-win64-v0.3.1.zip -Algorithm SHA256
 ```
 
 cmd：
 
 ```bat
-certutil -hashfile xiangqi-full-cpu-win64-v0.3.0.zip SHA256
+certutil -hashfile xiangqi-full-cpu-win64-v0.3.1.zip SHA256
 ```
 
 校验解压后的 `中国象棋.exe` 时，把命令中的文件名替换为 `中国象棋.exe`。哈希不区分大小写。
@@ -131,11 +133,21 @@ Xiangqi/
 
 ## 已知限制
 
-- 极少数复杂长将/长捉的裁判边界尚未建模。
+本地双人与人机对弈已达到可公开发布的基本完成度；以下为仍存在的限制与未完成项，请按此预期使用。
+
+- 裁判不可判定区采取保守裁决，极少数复杂长将/长捉等边界可能与正式规则存在差异。
+- 联机为实验性功能：中继未加固、断线重连未完善，不在本版本的支持承诺内。
+- 仅支持 Windows（x64），未提供其他平台构建。
+- `中国象棋.exe` 未做代码签名，首次运行可能触发 SmartScreen 提示。
+- 已提供无障碍标签与键盘操作，但 NVDA/讲述人的真实发声效果尚未经过人工确认。
 - 无安装器与自动更新，升级方式为下载新完整包并替换。
-- 仅支持 Windows；未提供其他平台构建。
-- `中国象棋.exe` 未做代码签名，可能触发 SmartScreen 提示。
-- 联机中继未加固，不作为受支持功能。
+
+## 后续计划
+
+- 接入代码签名证书，消除 SmartScreen 提示。
+- 升级 Pikafish 并同步更新 `engine/pikafish/engine.lock` 中的版本、下载地址与哈希。
+- 定期更新依赖并复跑格式、clippy、测试与 release 构建。
+- 使用 NVDA 与 Windows 讲述人完成读屏器人工确认。
 
 ## 许可
 

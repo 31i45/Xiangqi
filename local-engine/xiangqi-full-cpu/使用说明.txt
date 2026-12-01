@@ -1,4 +1,4 @@
-中国象棋 0.3.0（Windows 10/11 x64）
+中国象棋 0.3.1（Windows 10/11 x64）
 
 一、启动
   双击「中国象棋.exe」。首次启动为本地对弈，之后恢复上次的本地/人机设置。
@@ -38,17 +38,19 @@
 六、校验与未签名提示
   Release 提供 SHA256SUMS.txt，至少包含 zip、中国象棋.exe 与 pikafish.exe 的 SHA256。
   PowerShell 计算：
-    Get-FileHash .\xiangqi-full-cpu-win64-v0.3.0.zip -Algorithm SHA256
+    Get-FileHash .\xiangqi-full-cpu-win64-v0.3.1.zip -Algorithm SHA256
   或使用 cmd：
-    certutil -hashfile xiangqi-full-cpu-win64-v0.3.0.zip SHA256
+    certutil -hashfile xiangqi-full-cpu-win64-v0.3.1.zip SHA256
   校验 exe 时把文件名换成「中国象棋.exe」。哈希不区分大小写。
   本版本 exe 未做代码签名，SmartScreen 可能提示「Windows 已保护你的电脑」。
   确认文件来自本项目 Release 且 SHA256 一致后，可点「更多信息」→「仍要运行」。
   请以 SHA256 校验与公开源码为准，不要运行来源不明的副本。
 
 七、已知限制
-  - 极少数复杂长将/长捉的裁判边界尚未建模。
+  本地双人与人机对弈已达到可公开发布的基本完成度，以下为仍存在的限制：
+  - 裁判不可判定区采取保守裁决，极少数复杂长将/长捉等边界可能与正式规则存在差异。
+  - LAN/联机入口为实验性功能，依赖网络与服务端，未纳入本版本支持承诺。
+  - 仅支持 Windows（x64）。
+  - exe 未做代码签名，可能触发 SmartScreen。
+  - 已提供无障碍标签与键盘操作，但 NVDA/讲述人的真实发声效果尚未人工确认。
   - 无安装器与自动更新，升级请下载新的完整包。
-  - 仅支持 Windows。
-  - exe 未签名，可能触发 SmartScreen。
-  - LAN/联机入口依赖网络与服务端，未纳入本版本支持承诺。
